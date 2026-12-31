@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-app
+spec:
+  replicas: 1   # SQLite is a local file, so do not scale this up
+  selector:
+    matchLabels: {app: task-app}
+  template:
+    metadata:
+      labels: {app: task-app}
+    spec:
+      securityContext: {fsGroup: 1000}
+      containers:
+        - name: app
+          image: devops-tasks:1.0
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 5000}]
+          envFrom: [{configMapRef: {name: task-config}}]
+          volumeMounts: [{name: data, mountPath: /data}]
+          readinessProbe:
+            httpGet: {path: /health, port: 5000}
+          livenessProbe:
+            httpGet: {path: /health, port: 5000}
+            initialDelaySeconds: 10
+      volumes:
+        - name: data
+          emptyDir: {}   # tasks are lost when the pod is replaced
