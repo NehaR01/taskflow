@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.5 "Trebuchet MS",Verdana,sans-serif;margin:0;color:#2a1f4d;background:linear-gradient(120deg,#ffe3ef,#e5e0ff,#d5f3ff,#e2ffe9);background-size:300% 300%;animation:sky 18s ease infinite alternate;min-height:100vh}
+@keyframes sky{to{background-position:100% 100%}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes float{50%{transform:translateY(-14px) rotate(6deg)}}
+header,main{max-width:62rem;margin:auto;padding:1rem}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.logo{font-size:1.8rem;font-weight:bold;color:#5a2bc4}
+.card{background:#fffffff0;border-radius:20px;padding:1.1rem;margin-bottom:1rem;box-shadow:0 8px 24px #5a2bc41f;animation:rise .6s both}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0}
+.grow{flex:1;min-width:12rem}
+input,select,button{font:inherit;padding:.6rem .9rem;border:2px solid #d9cffa;border-radius:12px;background:#fff;color:#2a1f4d}
+button{cursor:pointer;transition:transform .2s}button:hover{transform:scale(1.07)}
+.primary{background:linear-gradient(90deg,#6d35d8,#d6337c);color:#fff;border:0;font-weight:bold}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:#fff;background:linear-gradient(110deg,#5a2bc4,#c22f7e)}
+.hero h1{margin:0}
+.art{width:170px;flex:none}.art .fly{animation:float 3s ease-in-out infinite;transform-origin:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1rem;margin-bottom:1rem}
+.stats .card{margin:0;transition:translate .2s}.stats .card:hover{translate:0 -6px}
+.stats b{display:block;font-size:2.2rem}
+.stats div:nth-child(1){background:#ffdf85}.stats div:nth-child(2){background:#a8d8ff}.stats div:nth-child(3){background:#b2efc4}.stats div:nth-child(4){background:#ffbdca}
+.High{border-left:9px solid #e0245e}.Medium{border-left:9px solid #f0a500}.Low{border-left:9px solid #1fa463}
+.late{color:#c01048;font-weight:bold}.done{text-decoration:line-through;color:#706a86}
+.donut{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut span{background:#fff;width:94px;height:94px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:bold}
+.bar{height:14px;border-radius:9px;background:linear-gradient(90deg,#6d35d8,#d6337c);animation:grow 1s both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:.45rem;border-bottom:1px solid #e4defa}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;animation:fall 2.5s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (max-width:600px){.art{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><span class="logo">&#10024; TaskFlow</span>
+{% if session.user_id %}
+<form class="row" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<span>Hello, {{ session.name }}</span>
+{% if session.name == 'admin' %}<a href="/admin">Back office</a>{% else %}<a href="/export">Download CSV</a>{% endif %}<button>Log out</button></form>
+{% endif %}
+</header>
+<main>
+{% for m in get_flashed_messages() %}<p class="card late">{{ m }}</p>{% endfor %}
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

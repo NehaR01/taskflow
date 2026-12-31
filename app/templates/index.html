@@ -1,41 +1,34 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Task board</title>
-<style>
-:root{color-scheme:light dark}
-body{font:16px/1.5 Verdana,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}
-h1{border-bottom:6px solid #0b7a75}
-form{display:flex;gap:.5rem}
-ul{padding:0}
-li{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.6rem 0;border-bottom:1px solid #8886}
-li span{flex:1}
-input,select,button{font:inherit;padding:.35rem .6rem}
-input{flex:1}
-</style>
-</head>
-<body>
-<h1>Task board</h1>
-<form method="post" action="/tasks">
-  <input name="title" aria-label="Task title" placeholder="New task" required maxlength="100">
-  <button>Add task</button>
-</form>
-<ul>
-{% for t in tasks %}
-<li>
-  <span>{{ t.title }}</span>
-  <form method="post" action="/tasks/{{ t.id }}/status">
-    <select name="status" aria-label="Status">
-      {% for s in statuses %}<option {% if s == t.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
-    </select>
-    <button>Save</button>
-  </form>
-  <form method="post" action="/tasks/{{ t.id }}/delete"><button>Delete</button></form>
-</li>
-{% else %}
-<li>No tasks yet. Add your first one above.</li>
+{% extends "base.html" %}
+{% block body %}
+{% set pct = (stats['Done'] * 100 // total) if total else 0 %}
+<div class="card hero"><div><h1>Hi {{ session.name }}!</h1>
+<p>{{ 'All done. Time to celebrate!' if total and pct == 100 else 'Small steps every day. You can do this.' }}</p></div>{% include "art.html" %}</div>
+<div class="stats">{% for label, n in stats.items() %}<div class="card"><b>{{ n }}</b>{{ label }}</div>{% endfor %}</div>
+<div class="card row"><div class="donut" style="background:conic-gradient(#1fa463 {{ pct }}%,#e4defa 0)"><span>{{ pct }}%</span></div>
+<div class="grow"><h2>Your progress</h2>{{ stats['Done'] }} of {{ total }} tasks done</div></div>
+{% if total and pct == 100 %}{% for i in range(40) %}<i class="confetti" style="left:{{ i * 37 % 100 }}%;background:hsl({{ i * 47 }},85%,55%);animation-delay:{{ i % 10 / 10 }}s"></i>{% endfor %}{% endif %}
+<div class="card"><form class="row" method="post" action="/tasks">{% include "fields.html" %}<button class="primary">Add task</button></form></div>
+<div class="card"><form class="row">
+<input class="grow" name="q" placeholder="Search tasks" aria-label="Search" value="{{ request.args.q }}">
+{% for name, options in [('status', STATUSES), ('priority', PRIORITIES), ('category', CATEGORIES)] %}
+<select name="{{ name }}" aria-label="Filter by {{ name }}"><option value="">Any {{ name }}</option>
+{% for o in options %}<option {% if request.args.get(name) == o %}selected{% endif %}>{{ o }}</option>{% endfor %}</select>
 {% endfor %}
-</ul>
-</body>
-</html>
+<select name="sort" aria-label="Sort">
+{% for key, label in [('due','Due date'), ('priority','Priority'), ('newest','Newest')] %}<option value="{{ key }}" {% if request.args.sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select>
+<button>Apply</button><a href="/">Clear</a>
+</form></div>
+{% for t in tasks %}
+<div class="card row {{ t.priority }}">
+<div class="grow"><strong class="{{ 'done' if t.status == 'Done' }}">{{ t.title }}</strong><br>{{ t.notes }}
+<div>{{ t.category }}, {{ t.priority }} priority, {{ t.status }}
+{% if t.due %}<span class="{{ 'late' if t.due < today and t.status != 'Done' }}">, due {{ t.due }}</span>{% endif %}</div></div>
+<a href="/tasks/{{ t.id }}">Edit</a>
+{% for action, label in [('done','Mark done'), ('delete','Delete')] %}
+<form method="post" action="/tasks/{{ t.id }}/{{ action }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>{{ label }}</button></form>
+{% endfor %}
+</div>
+{% else %}<div class="card">No tasks to show.</div>
+{% endfor %}
+{% endblock %}

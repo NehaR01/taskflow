@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card hero"><div><h1>Back office</h1><p>How people are using TaskFlow.</p></div>{% include "art.html" %}</div>
+<div class="stats">
+<div class="card"><b>{{ users|length }}</b>Users</div><div class="card"><b>{{ total }}</b>Tasks</div>
+<div class="card"><b>{{ done }}</b>Completed</div><div class="card"><b>{{ total - done }}</b>Pending</div></div>
+{% for name, rows in groups.items() %}
+<div class="card"><h2>Tasks by {{ name }}</h2>
+{% for r in rows %}<div>{{ r.label }}: {{ r.n }}<div class="bar" style="width:{{ r.n * 100 // total if total else 0 }}%"></div></div>
+{% else %}No tasks yet.{% endfor %}</div>
+{% endfor %}
+<div class="card"><h2>Users</h2><table><tr><th>Username</th><th>Tasks</th><th>Done</th></tr>
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.total }}</td><td>{{ u.done }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

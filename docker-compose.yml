@@ -2,6 +2,8 @@ services:
   app:
     build: .
     image: devops-tasks:1.0
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     volumes: ["task-data:/data"]
     restart: unless-stopped
   nginx:

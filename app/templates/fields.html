@@ -1,0 +1,9 @@
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<input class="grow" name="title" aria-label="Title" placeholder="Task title" value="{{ task.title if task }}" required maxlength="100">
+<input class="grow" name="notes" aria-label="Notes" placeholder="Notes (optional)" value="{{ task.notes if task }}" maxlength="300">
+{% for name, options, default in [('category', CATEGORIES, 'Work'), ('priority', PRIORITIES, 'Medium'), ('status', STATUSES, 'To do')] %}
+<select name="{{ name }}" aria-label="{{ name }}">
+{% for o in options %}<option {% if o == (task[name] if task else default) %}selected{% endif %}>{{ o }}</option>{% endfor %}
+</select>
+{% endfor %}
+<input type="date" name="due" aria-label="Due date" value="{{ task.due if task }}">

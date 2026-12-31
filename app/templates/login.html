@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card hero"><div><h1>Make today count</h1><p>Plan your work, tick it off and enjoy the progress.</p></div>{% include "art.html" %}</div>
+<div class="card">
+<h2>Log in or create an account</h2>
+<form class="row" method="post">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<input name="name" placeholder="Username" aria-label="Username" required maxlength="30">
+<input name="password" type="password" placeholder="Password (6+ characters)" aria-label="Password" required>
+<button class="primary" name="action" value="login">Log in</button>
+<button name="action" value="register">Create account</button>
+</form>
+</div>
+{% endblock %}
